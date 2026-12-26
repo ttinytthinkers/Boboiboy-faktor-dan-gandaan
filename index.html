@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BoBoiBoy Kuasa Elemental: Faktor & Gandaan</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Fredoka', sans-serif;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+        }
+
+        /* Animated Star/Energy Background */
+        @keyframes pulseGlow {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.08); }
+        }
+        .energy-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(55px);
+            animation: pulseGlow 4s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        /* BoBoiBoy Card & Button Style */
+        .boboiboy-card {
+            border: 4px solid #0f172a;
+            box-shadow: 0 8px 0 #0f172a;
+        }
+        .boboiboy-btn {
+            border: 3px solid #0f172a;
+            box-shadow: 0 5px 0 #0f172a;
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .boboiboy-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 0 #0f172a;
+        }
+        .boboiboy-btn:active {
+            transform: translateY(3px) scale(0.98);
+            box-shadow: 0 2px 0 #0f172a;
+        }
+
+        /* Shake Animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-8px); }
+            40%, 80% { transform: translateX(8px); }
+        }
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Bobbing Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        .float-anim {
+            animation: float 2.4s ease-in-out infinite;
+        }
+
+        /* Elemental Badge Glow */
+        .element-slot-active {
+            box-shadow: 0 0 12px currentColor;
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col justify-between relative text-slate-800">
+
+    <!-- Background Elemental Orbs -->
+    <div class="energy-orb w-72 h-72 bg-orange-500/40 -top-10 -left-10"></div>
+    <div class="energy-orb w-80 h-80 bg-sky-500/30 -bottom-16 -right-10" style="animation-delay: 1.5s;"></div>
+    <div class="energy-orb w-64 h-64 bg-yellow-400/20 top-1/3 left-1/3" style="animation-delay: 2.5s;"></div>
+
+    <!-- TOP HUD: Jam Kuasa BoBoiBoy (7 Elemental Powers) -->
+    <header class="relative z-20 w-full max-w-4xl mx-auto px-4 pt-3 sm:pt-4 flex flex-wrap items-center justify-between gap-2">
+        <div class="bg-white/95 boboiboy-card rounded-2xl px-3 py-2 flex items-center gap-2">
+            <span class="text-xs sm:text-sm font-bold text-slate-800 uppercase">Jam Kuasa:</span>
+            <div id="element-tracker" class="flex items-center gap-1.5">
+                <!-- 7 Elemental slots injected by JS -->
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+            <div class="bg-amber-400 boboiboy-card rounded-2xl px-3 py-1.5 flex items-center gap-1.5">
+                <span class="text-base sm:text-lg">⚡</span>
+                <span class="font-bold text-slate-900 text-xs sm:text-sm">Skor: <span id="score-display">0</span></span>
+            </div>
+            <button id="sound-btn" onclick="toggleSound()" class="bg-white boboiboy-btn rounded-2xl p-2 text-base sm:text-lg cursor-pointer" title="Bunyi">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN GAME AREA -->
+    <main class="relative z-10 flex-1 w-full max-w-3xl mx-auto px-4 flex flex-col items-center justify-center">
+
+        <!-- START SCREEN -->
+        <div id="start-screen" class="bg-white boboiboy-card rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center flex flex-col items-center gap-4">
+            <div class="bg-orange-500 text-white font-bold px-4 py-1 rounded-full border-2 border-slate-900 text-xs sm:text-sm uppercase tracking-wider">
+                Misi Matematik Tingkatan 1 (Asas)
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
+                BoBoiBoy:<br><span class="text-orange-500">Faktor & Gandaan</span>
+            </h1>
+
+            <!-- Flat Cartoon BoBoiBoy Cap & Power Watch Icon -->
+            <div class="w-32 h-32 float-anim flex items-center justify-center">
+                <svg viewBox="0 0 200 200" class="w-full h-full">
+                    <!-- Glowing Power Circle -->
+                    <circle cx="100" cy="100" r="80" fill="#fef08a" opacity="0.5"/>
+                    <!-- BoBoiBoy Orange Cap -->
+                    <path d="M40,125 C40,65 160,65 160,125 Z" fill="#f97316" stroke="#0f172a" stroke-width="6"/>
+                    <!-- Cap Brim (Sideways) -->
+                    <path d="M130,115 L182,126 L172,140 L118,128 Z" fill="#f97316" stroke="#0f172a" stroke-width="6" stroke-linejoin="round"/>
+                    <!-- Dark Brown Stripe -->
+                    <path d="M40,110 L160,110 L160,125 L40,125 Z" fill="#7c2d12" stroke="#0f172a" stroke-width="5"/>
+                    <!-- Iconic Lightning Bolt Symbol -->
+                    <polygon points="105,58 84,92 100,92 92,118 118,82 102,82" fill="#facc15" stroke="#0f172a" stroke-width="4" stroke-linejoin="round"/>
+                    <!-- Happy Face Peek -->
+                    <path d="M55,125 C55,168 145,168 145,125 Z" fill="#fed7aa" stroke="#0f172a" stroke-width="6"/>
+                    <circle cx="84" cy="142" r="4.5" fill="#0f172a"/>
+                    <circle cx="116" cy="142" r="4.5" fill="#0f172a"/>
+                    <path d="M90,152 Q100,162 110,152" fill="none" stroke="#0f172a" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+            </div>
+
+            <p class="text-slate-600 text-sm sm:text-base">
+                Bantu BoBoiBoy mengaktifkan kesemua <span class="font-bold text-orange-600">7 Kuasa Elemental</span> dengan menjawab 7 soalan asas <span class="font-bold text-sky-600">Faktor & Gandaan</span>!
+            </p>
+
+            <button onclick="startGame()" class="w-full bg-orange-500 hover:bg-orange-400 text-white text-xl font-bold py-3.5 px-6 rounded-2xl boboiboy-btn cursor-pointer">
+                TERBAIK! MULA SEKARANG ⚡
+            </button>
+        </div>
+
+        <!-- PLAY SCREEN -->
+        <div id="play-screen" class="hidden w-full flex flex-col items-center gap-4 sm:gap-5">
+            
+            <!-- Question Card -->
+            <div id="question-box" class="bg-white boboiboy-card rounded-3xl p-5 sm:p-6 w-full max-w-2xl text-center relative">
+                <div class="flex items-center justify-between gap-2 mb-3">
+                    <span id="element-badge" class="bg-yellow-400 text-slate-900 border-2 border-slate-900 text-xs sm:text-sm font-bold px-3 py-1 rounded-full uppercase">
+                        ⚡ KUASA HALILINTAR
+                    </span>
+                    <span id="q-counter" class="text-xs sm:text-sm font-bold text-slate-500">
+                        Soalan 1 / 7
+                    </span>
+                </div>
+
+                <h2 id="question-text" class="text-xl sm:text-2xl font-bold text-slate-900 py-2 leading-snug">
+                    <!-- Question text injected by JS -->
+                </h2>
+
+                <div id="feedback-msg" class="h-6 text-sm sm:text-base font-bold mt-1"></div>
+            </div>
+
+            <!-- Options Grid (4 Buttons) -->
+            <div id="options-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 w-full max-w-2xl">
+                <!-- 4 Options injected by JS -->
+            </div>
+
+        </div>
+
+        <!-- VICTORY SCREEN -->
+        <div id="victory-screen" class="hidden bg-white boboiboy-card rounded-3xl p-6 sm:p-8 max-w-lg w-full text-center flex flex-col items-center gap-4">
+            <div class="bg-emerald-500 text-white font-bold px-4 py-1 rounded-full border-2 border-slate-900 text-xs sm:text-sm uppercase">
+                Misi Selesai!
+            </div>
+            <h2 class="text-3xl font-extrabold text-slate-900">
+                TERBAIK! 🎉
+            </h2>
+
+            <div class="flex flex-wrap justify-center gap-2 my-2">
+                <span class="w-10 h-10 rounded-full bg-red-500 border-2 border-slate-900 flex items-center justify-center text-lg shadow">⚡</span>
+                <span class="w-10 h-10 rounded-full bg-sky-400 border-2 border-slate-900 flex items-center justify-center text-lg shadow">🌪️</span>
+                <span class="w-10 h-10 rounded-full bg-amber-700 border-2 border-slate-900 flex items-center justify-center text-lg shadow">🪨</span>
+                <span class="w-10 h-10 rounded-full bg-orange-500 border-2 border-slate-900 flex items-center justify-center text-lg shadow">🔥</span>
+                <span class="w-10 h-10 rounded-full bg-blue-500 border-2 border-slate-900 flex items-center justify-center text-lg shadow">💧</span>
+                <span class="w-10 h-10 rounded-full bg-green-500 border-2 border-slate-900 flex items-center justify-center text-lg shadow">🌿</span>
+                <span class="w-10 h-10 rounded-full bg-yellow-300 border-2 border-slate-900 flex items-center justify-center text-lg shadow">☀️</span>
+            </div>
+
+            <p class="text-slate-700 text-sm sm:text-base">
+                Kesemua <span class="font-bold text-orange-600">7 Kuasa Elemental</span> berjaya diaktifkan! Jumlah skor anda ialah <span id="final-score" class="font-extrabold text-emerald-600 text-xl">0</span>.
+            </p>
+
+            <button onclick="startGame()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-white text-lg font-bold py-3.5 px-6 rounded-2xl boboiboy-btn cursor-pointer">
+                MAIN SEMULA 🔄
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 text-center pb-3 text-xs font-medium text-slate-300">
+        Pilih jawapan yang betul untuk mengumpul kuasa elemental BoBoiBoy!
+    </footer>
+
+    <script>
+        // ==========================================
+        // 1. AUDIO SYNTHESIZER (WEB AUDIO API)
+        // ==========================================
+        let soundOn = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type, duration, startTime = 0) {
+            if (!soundOn) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime + startTime);
+            gain.gain.setValueAtTime(0.14, audioCtx.currentTime + startTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + startTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(audioCtx.currentTime + startTime);
+            osc.stop(audioCtx.currentTime + startTime + duration);
+        }
+
+        function sfxCorrect() {
+            playTone(523.25, 'triangle', 0.12, 0);
+            playTone(659.25, 'triangle', 0.12, 0.08);
+            playTone(783.99, 'triangle', 0.25, 0.16);
+        }
+        function sfxWrong() {
+            playTone(220, 'sawtooth', 0.18, 0);
+            playTone(170, 'sawtooth', 0.25, 0.12);
+        }
+        function sfxWin() {
+            [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 'triangle', 0.22, i * 0.12));
+        }
+
+        function toggleSound() {
+            soundOn = !soundOn;
+            document.getElementById('sound-btn').textContent = soundOn ? '🔊' : '🔇';
+        }
+
+        // ==========================================
+        // 2. 7 SOALAN ARAS ASAS (7 KUASA ELEMENTAL)
+        // ==========================================
+        const elements = [
+            { name: "Halilintar", icon: "⚡", color: "bg-red-500 text-white" },
+            { name: "Taufan", icon: "🌪️", color: "bg-sky-400 text-slate-900" },
+            { name: "Gempa", icon: "🪨", color: "bg-amber-700 text-white" },
+            { name: "Blaze", icon: "🔥", color: "bg-orange-500 text-white" },
+            { name: "Ais", icon: "💧", color: "bg-blue-500 text-white" },
+            { name: "Duri", icon: "🌿", color: "bg-green-500 text-white" },
+            { name: "Solar", icon: "☀️", color: "bg-yellow-300 text-slate-900" }
+        ];
+
+        const baseQuestions = [
+            {
+                text: "Manakah antara berikut ialah faktor bagi 12?",
+                options: [
+                    { text: "5", correct: false },
+                    { text: "4", correct: true },
+                    { text: "7", correct: false },
+                    { text: "9", correct: false }
+                ]
+            },
+            {
+                text: "Antara nombor berikut, yang manakah faktor perdana bagi 15?",
+                options: [
+                    { text: "1 dan 15", correct: false },
+                    { text: "2 dan 5", correct: false },
+                    { text: "3 dan 5", correct: true },
+                    { text: "3 dan 15", correct: false }
+                ]
+            },
+            {
+                text: "Apakah tiga gandaan pertama bagi 4?",
+                options: [
+                    { text: "4, 8, 12", correct: true },
+                    { text: "1, 2, 4", correct: false },
+                    { text: "4, 6, 8", correct: false },
+                    { text: "8, 16, 24", correct: false }
+                ]
+            },
+            {
+                text: "Cari Faktor Sepunya Terbesar (FSTB) bagi 8 dan 12.",
+                options: [
+                    { text: "2", correct: false },
+                    { text: "4", correct: true },
+                    { text: "8", correct: false },
+                    { text: "24", correct: false }
+                ]
+            },
+            {
+                text: "Cari Gandaan Sepunya Terkecil (GSTK) bagi 3 dan 4.",
+                options: [
+                    { text: "6", correct: false },
+                    { text: "8", correct: false },
+                    { text: "12", correct: true },
+                    { text: "24", correct: false }
+                ]
+            },
+            {
+                text: "Tentukan sama ada 21 ialah gandaan bagi 7.",
+                options: [
+                    { text: "Ya, kerana 7 × 3 = 21", correct: true },
+                    { text: "Tidak, kerana 21 nombor ganjil", correct: false },
+                    { text: "Ya, kerana 21 + 7 = 28", correct: false },
+                    { text: "Tidak, kerana ada baki 1", correct: false }
+                ]
+            },
+            {
+                text: "Senaraikan semua faktor bagi 10.",
+                options: [
+                    { text: "1, 2, 5, 10", correct: true },
+                    { text: "2, 5, 10", correct: false },
+                    { text: "10, 20, 30", correct: false },
+                    { text: "1, 2, 4, 5, 10", correct: false }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // 3. GAME LOGIC
+        // ==========================================
+        let currentIdx = 0;
+        let score = 0;
+        let locked = false;
+        let questions = [];
+
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function renderTracker() {
+            const tracker = document.getElementById('element-tracker');
+            tracker.innerHTML = '';
+            elements.forEach((el, i) => {
+                const active = i < currentIdx;
+                const badge = document.createElement('div');
+                badge.className = `w-7 h-7 sm:w-8 sm:h-8 rounded-full border-2 border-slate-900 flex items-center justify-center text-xs sm:text-sm transition-all duration-300 ${
+                    active ? `${el.color} element-slot-active` : 'bg-slate-200 text-slate-400 opacity-50'
+                }`;
+                badge.textContent = el.icon;
+                badge.title = el.name;
+                tracker.appendChild(badge);
+            });
+        }
+
+        function startGame() {
+            currentIdx = 0;
+            score = 0;
+            locked = false;
+            questions = baseQuestions.map(q => ({
+                ...q,
+                options: shuffle(q.options)
+            }));
+
+            document.getElementById('score-display').textContent = score;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('play-screen').classList.remove('hidden');
+
+            renderTracker();
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            locked = false;
+            const q = questions[currentIdx];
+            const el = elements[currentIdx];
+
+            const badge = document.getElementById('element-badge');
+            badge.className = `${el.color} border-2 border-slate-900 text-xs sm:text-sm font-bold px-3 py-1 rounded-full uppercase`;
+            badge.textContent = `${el.icon} KUASA ${el.name.toUpperCase()}`;
+
+            document.getElementById('q-counter').textContent = `Soalan ${currentIdx + 1} / 7`;
+            document.getElementById('question-text').textContent = q.text;
+
+            const feedback = document.getElementById('feedback-msg');
+            feedback.textContent = '';
+            feedback.className = 'h-6 text-sm sm:text-base font-bold mt-1';
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = '';
+
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'bg-slate-100 hover:bg-amber-100 text-slate-900 font-bold text-base sm:text-lg py-4 px-5 rounded-2xl boboiboy-btn cursor-pointer text-center';
+                btn.textContent = opt.text;
+                btn.onclick = () => checkAnswer(opt.correct, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function checkAnswer(isCorrect, btn) {
+            if (locked) return;
+            const feedback = document.getElementById('feedback-msg');
+            const qBox = document.getElementById('question-box');
+
+            if (isCorrect) {
+                locked = true;
+                sfxCorrect();
+                score += 100;
+                document.getElementById('score-display').textContent = score;
+
+                btn.classList.remove('bg-slate-100', 'hover:bg-amber-100');
+                btn.classList.add('bg-emerald-400', 'text-slate-950');
+
+                feedback.textContent = `TERBAIK! Kuasa ${elements[currentIdx].name} diaktifkan! ${elements[currentIdx].icon}`;
+                feedback.classList.add('text-emerald-600');
+
+                currentIdx++;
+                renderTracker();
+
+                setTimeout(() => {
+                    if (currentIdx < questions.length) {
+                        loadQuestion();
+                    } else {
+                        showVictory();
+                    }
+                }, 1000);
+            } else {
+                sfxWrong();
+                score = Math.max(0, score - 20);
+                document.getElementById('score-display').textContent = score;
+
+                btn.classList.add('shake', 'bg-rose-200', 'opacity-70');
+                qBox.classList.add('shake');
+                feedback.textContent = 'Alamakk, kurang tepat! Cuba lagi!';
+                feedback.classList.add('text-rose-600');
+
+                setTimeout(() => {
+                    btn.classList.remove('shake');
+                    qBox.classList.remove('shake');
+                }, 400);
+            }
+        }
+
+        function showVictory() {
+            sfxWin();
+            document.getElementById('play-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.remove('hidden');
+            document.getElementById('final-score').textContent = score;
+        }
+
+        window.onload = () => {
+            renderTracker();
+        };
+    </script>
+</body>
+</html>
